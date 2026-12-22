@@ -13,6 +13,10 @@ sealed partial class Tray {
     public static void RenderMenus(){
         Directory.CreateDirectory("bin");
         foreach(bool dark in new[]{true,false})using(var ui=new Tray(true,dark)){
+            var licenses=ui.CreateLicenseWindow();
+            var notices=((TextBox)licenses.Content).Text;
+            Need(notices.Contains("LicenseRef-MITNC-1.0")&&notices.Contains("Antoine Aubry"),"license notices");
+            licenses.Close();
             ui.now=new Snapshot{Online=true,CanStart=true,CanTest=true,Group="AI",Leaf="Example",Names=new[]{"Example"}};
             ui.Paint();
             Need(ui.L("State").Text=="已关闭"&&ui.L("TestTime").Text=="","idle panel");

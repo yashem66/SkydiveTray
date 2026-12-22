@@ -12,6 +12,8 @@ using static Util;
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyDescription("本地 Clash Verge 实时连接开关")]
 [assembly:AssemblyProduct("Skydive Tray")]
+[assembly:AssemblyCopyright("Copyright (c) 2026 yashem66")]
+[assembly:AssemblyMetadata("SPDX-License-Identifier","LicenseRef-MITNC-1.0")]
 [assembly:AssemblyVersion("1.0.3.0")]
 static class Program {
     [STAThread] public static int Main(string[] args){

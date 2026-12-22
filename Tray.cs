@@ -85,11 +85,32 @@ sealed partial class Tray:IDisposable {
         Bind("Speed",()=>{Show();Measure();});
         Bind("Check",()=>{Show();Diagnostics();});
         Item("Login").Click+=(o,e)=>ChangeLogin();
-        Bind("License",()=>MessageBox.Show(Resource("LICENSE.txt"),"YamlDotNet · MIT"));
+        Bind("License",ShowLicenses);
         Bind("Quit",Exit);
         W<TextBox>("Search").TextChanged+=(o,e)=>Filter();
         W<ListBox>("Choices").SelectionChanged+=(o,e)=>Pick();
     }
+    Window CreateLicenseWindow(){
+        var text=new TextBox{
+            Text="Skydive Tray\n"+Resource("MITNC.txt").TrimEnd()+
+                 "\n\n\nYamlDotNet · MIT\n\n"+Resource("LICENSE.txt"),
+            IsReadOnly=true,IsUndoEnabled=false,TextWrapping=TextWrapping.Wrap,
+            FontFamily=new FontFamily("Consolas"),FontSize=14,
+            Background=ColorOf(dark?"#202020":"#FFFFFF"),Foreground=win.Foreground,
+            Padding=new Thickness(20),BorderThickness=new Thickness(0),
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto
+        };
+        var dialog=new Window{
+            Title="Skydive Tray · 许可协议",Icon=win.Icon,Content=text,
+            Width=Math.Min(760,SystemParameters.WorkArea.Width*.9),
+            Height=Math.Min(580,SystemParameters.WorkArea.Height*.85),
+            WindowStartupLocation=WindowStartupLocation.CenterScreen
+        };
+        if(win.IsVisible)dialog.Owner=win;
+        dialog.PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Escape)dialog.Close();};
+        return dialog;
+    }
+    void ShowLicenses(){CreateLicenseWindow().ShowDialog();}
     static Drawing.Icon Icon(string color){
         using(var ms=typeof(Tray).Assembly.GetManifestResourceStream("tray.ico"))
         using(var source=new Drawing.Icon(ms,32,32))

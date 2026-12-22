@@ -71,7 +71,7 @@
  <Separator x:Name="ActionDivider" Style="{StaticResource Rule}"/>
  <MenuItem x:Name="Login" IsCheckable="True" StaysOpenOnClick="True" Header="开机自启"
    Tag="M2.5,2.5 H8.5 V8.5 H2.5 Z M11.5,2.5 H17.5 V8.5 H11.5 Z M2.5,11.5 H8.5 V17.5 H2.5 Z M11.5,11.5 H17.5 V17.5 H11.5 Z"/>
- <MenuItem x:Name="License" Header="第三方许可" Tag="M11,2 H5 Q3.5,2 3.5,4 V16 Q3.5,18 5,18 H15 Q16.5,18 16.5,16 V7.5 Z M11,2 V7.5 H16.5 M7,10.5 H13 M7,14 H12"/>
+ <MenuItem x:Name="License" Header="许可协议" Tag="M11,2 H5 Q3.5,2 3.5,4 V16 Q3.5,18 5,18 H15 Q16.5,18 16.5,16 V7.5 Z M11,2 V7.5 H16.5 M7,10.5 H13 M7,14 H12"/>
  <Separator Style="{StaticResource Rule}"/>
  <MenuItem x:Name="Quit" Header="退出网络助手" Tag="M9,2.5 H4 Q2,2.5 2,4.5 V15.5 Q2,17.5 4,17.5 H9 M8,10 H18 M14,6 L18,10 L14,14"/>
 </ContextMenu>

@@ -28,6 +28,7 @@ $opts=@('/noconfig','/nologo','/nostdlib+','/platform:x64','/langversion:latest'
 foreach($ref in $refs){$opts+="/r:$fx\$ref.dll"}
 if((Get-FileHash '.\lib\YamlDotNet.dll').Hash -ne '9172F0758ED76963E0EDE3B5CA9A1FB5B82F64C7E7A92CB3A6DE39EFA933A668'){throw 'Unexpected YAML library'}
 $opts+='/r:lib\YamlDotNet.dll','/resource:lib\YamlDotNet.dll,YamlDotNet.dll','/resource:lib\YamlDotNet-LICENSE.txt,LICENSE.txt','/resource:voice.txt,voice.txt'
+$opts+='/resource:LICENSE,MITNC.txt'
 if((Get-FileHash '.\voice.txt').Hash -ne '0F71C6DFFBC9DF8BBF869294C69782AA259AE24449263BE4ED42C25C82A379D3'){throw 'Voice snapshot changed'}
 if (Test-Path '.\Panel.xaml'){$opts+='/resource:Panel.xaml,Panel.xaml'}
 $opts+='/resource:QuickMenu.xaml,QuickMenu.xaml'

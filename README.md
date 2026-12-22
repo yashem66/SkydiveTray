@@ -8,7 +8,8 @@
   <a href="https://github.com/yashem66/SkydiveTray/releases/latest"><strong>下载 Windows x64 版</strong></a> ·
   <a href="#requirements-zh">运行依赖</a> ·
   <a href="#quick-start-zh">快速开始</a> ·
-  <a href="#build-zh">从源码构建</a>
+  <a href="#build-zh">从源码构建</a> ·
+  <a href="./LICENSE">MITNC-1.0</a>
 </p>
 
 <p align="center">
@@ -113,3 +114,9 @@ Skydive 能打开，文字任务却一直转圈，语音也停在「Starting voi
 脚本优先使用仓库根目录的 `tray.ico`，否则尝试读取本机已安装的 Skydive 图标。也可通过 `.\build.ps1 -IconPath .\my-icon.ico` 提供自己的图标。首次构建需要从 NuGet 下载 YamlDotNet 16.3.0，或预先缓存对应包。脚本校验哈希后将 DLL 和[许可文本](./lib/YamlDotNet-LICENSE.txt)嵌入 EXE。
 
 [构建脚本](./build.ps1) · [服务与路由检查](./Core.cs) · [规则生成](./Profile.cs) · [配置恢复](./Engine.cs) · [测速实现](./Probe.cs)
+
+## 许可协议
+
+本项目的原创代码和文档采用 [MIT + NO CLAUDE（MITNC-1.0）](./LICENSE)，自定义 SPDX 标识为 `LicenseRef-MITNC-1.0`。这是一份带有特定主体限制的源码可用许可，不符合 OSI 的开源定义。再分发时须保留许可声明并遵守第 2 条。独立第三方使用工具的条件见第 2(c) 条。
+
+[YamlDotNet](./lib/YamlDotNet-LICENSE.txt) 保留原有 MIT 许可。项目许可不授予第三方名称、图标或地址数据的权利。分发自编译版本时，请使用获准分发的图标。自本次许可变更起，新构建的 EXE 将两份许可嵌入程序，可通过托盘菜单的**许可协议**查看。

@@ -8,7 +8,8 @@
   <a href="https://github.com/yashem66/SkydiveTray/releases/latest"><strong>Download for Windows x64</strong></a> ·
   <a href="#runtime-requirements">Requirements</a> ·
   <a href="#quick-start">Quick start</a> ·
-  <a href="#build-from-source">Build from source</a>
+  <a href="#build-from-source">Build from source</a> ·
+  <a href="./LICENSE">MITNC-1.0</a>
 </p>
 
 <p align="center">
@@ -107,3 +108,9 @@ Run this command from the repository root to produce `SkydiveTray.exe`.
 The script first looks for `tray.ico` in the repository root, then tries the local Skydive installation. You can supply an icon with `.\build.ps1 -IconPath .\my-icon.ico`. The first build downloads YamlDotNet 16.3.0 from NuGet unless the package is cached. The script verifies the hashes and embeds the DLL and its [license](./lib/YamlDotNet-LICENSE.txt) in the EXE.
 
 [Build script](./build.ps1) · [Service and route checks](./Core.cs) · [Rule generation](./Profile.cs) · [Profile restoration](./Engine.cs) · [Node test](./Probe.cs)
+
+## License
+
+The original code and documentation use the [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE), identified by `LicenseRef-MITNC-1.0`. This source-available license excludes specific parties and falls outside the OSI Open Source Definition. Redistributors must preserve the notices and comply with Section 2. Section 2(c) addresses independent users' choice of tools.
+
+[YamlDotNet](./lib/YamlDotNet-LICENSE.txt) retains its MIT license. The project license grants no rights to third-party names, icons or address data. Use an icon you have permission to redistribute when sharing a build. EXEs built from this revision onward embed both license texts under **许可协议** (Licenses) in the tray menu.
