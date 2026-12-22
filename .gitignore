@@ -1,0 +1,13 @@
+*.exe
+*.dll
+*.ico
+*.pdb
+*.log
+*.nupkg
+*.user
+*.yaml
+*.yml
+.vs/
+obj/
+bin/
+lib/dotnet-home/
