@@ -1,0 +1,82 @@
+<ContextMenu xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FontFamily="Segoe UI, Microsoft YaHei UI"
+ FontSize="13" Foreground="#202020" Background="#FFFFFF" BorderBrush="#E5E5E5" BorderThickness="1"
+ HasDropShadow="False" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+ FocusVisualStyle="{x:Null}" AutomationProperties.Name="网络助手菜单">
+ <ContextMenu.Resources>
+  <Style TargetType="MenuItem">
+   <Setter Property="Foreground" Value="#272727"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <Border x:Name="Row" Background="Transparent" CornerRadius="8" MinHeight="34" Padding="10,0">
+       <Grid>
+        <Grid.ColumnDefinitions>
+         <ColumnDefinition Width="27"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Viewbox Width="17" Height="17" HorizontalAlignment="Left" VerticalAlignment="Center">
+         <Canvas Width="20" Height="20">
+          <Path Data="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}"
+            StrokeThickness="1.55" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+         </Canvas>
+        </Viewbox>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+         <TextBlock Text="{TemplateBinding Header}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
+         <TextBlock x:Name="Hint" Visibility="Collapsed" Margin="0,2,0,0" FontSize="11.5" Foreground="#737373" Text="网络仍需手动开启"/>
+        </StackPanel>
+        <Border x:Name="Track" Grid.Column="2" Visibility="Collapsed" CornerRadius="8" Width="28" Height="16"
+           Background="#BEBEBE" VerticalAlignment="Center" Padding="2">
+         <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="White" HorizontalAlignment="Left"/>
+        </Border>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsCheckable" Value="True">
+        <Setter TargetName="Track" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Row" Property="MinHeight" Value="49"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Track" Property="Background" Value="#2375D7"/>
+        <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+       </Trigger>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="#F1F1F1"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value=".46"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Rule" TargetType="Separator">
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Separator"><Border Background="#E5E5E5" Height="1" Margin="8,5"/></ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+ </ContextMenu.Resources>
+ <ContextMenu.Template>
+  <ControlTemplate TargetType="ContextMenu">
+   <Grid Margin="12,10,12,14" Width="210">
+    <Border CornerRadius="14" Background="{TemplateBinding Background}">
+     <Border.Effect><DropShadowEffect BlurRadius="17" ShadowDepth="3" Opacity=".28" Color="#050505"/></Border.Effect>
+    </Border>
+    <Border Background="{TemplateBinding Background}" CornerRadius="14" BorderThickness="1"
+       BorderBrush="{TemplateBinding BorderBrush}" Padding="5">
+     <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+    </Border>
+   </Grid>
+  </ControlTemplate>
+ </ContextMenu.Template>
+ <MenuItem x:Name="OpenPanel" Header="打开网络助手" Tag="M4,3 H16 Q18,3 18,5 V15 Q18,17 16,17 H4 Q2,17 2,15 V5 Q2,3 4,3 Z M2,7 H18 M7,7 V17"/>
+ <MenuItem x:Name="Connection" Header="开启实时连接" Tag="M10,2 V9 M5.4,4.7 A7.3,7.3 0 1 0 14.6,4.7"/>
+ <MenuItem x:Name="PickNode" Header="选择节点" Tag="M12.5,4 A2.5,2.5 0 1 1 7.5,4 A2.5,2.5 0 1 1 12.5,4 M6.5,15 A2.5,2.5 0 1 1 1.5,15 A2.5,2.5 0 1 1 6.5,15 M18.5,15 A2.5,2.5 0 1 1 13.5,15 A2.5,2.5 0 1 1 18.5,15 M10,6.5 V9.5 M4,12.5 V10 Q4,9.5 4.5,9.5 H15.5 Q16,9.5 16,10 V12.5"/>
+ <MenuItem x:Name="Speed" Header="节点测速" Tag="M2.5,15 A8.25,8.25 0 1 1 17.5,15 H2.5 Z M10,12 L14,8 M5,10 L5.6,10.4 M10,6 V7"/>
+ <MenuItem x:Name="Check" Header="连接诊断" Tag="M1.5,10 H5 L8,3 L12,17 L15,10 H18.5"/>
+ <Separator x:Name="ActionDivider" Style="{StaticResource Rule}"/>
+ <MenuItem x:Name="Login" IsCheckable="True" StaysOpenOnClick="True" Header="登录时启动"
+   Tag="M2.5,2.5 H8.5 V8.5 H2.5 Z M11.5,2.5 H17.5 V8.5 H11.5 Z M2.5,11.5 H8.5 V17.5 H2.5 Z M11.5,11.5 H17.5 V17.5 H11.5 Z"/>
+ <MenuItem x:Name="License" Header="第三方许可" Tag="M11,2 H5 Q3.5,2 3.5,4 V16 Q3.5,18 5,18 H15 Q16.5,18 16.5,16 V7.5 Z M11,2 V7.5 H16.5 M7,10.5 H13 M7,14 H12"/>
+ <Separator Style="{StaticResource Rule}"/>
+ <MenuItem x:Name="Quit" Header="退出网络助手" Tag="M9,2.5 H4 Q2,2.5 2,4.5 V15.5 Q2,17.5 4,17.5 H9 M8,10 H18 M14,6 L18,10 L14,14"/>
+</ContextMenu>

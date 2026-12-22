@@ -12,7 +12,7 @@ using static Util;
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyDescription("本地 Clash Verge 实时连接开关")]
 [assembly:AssemblyProduct("Skydive Tray")]
-[assembly:AssemblyVersion("1.0.1.0")]
+[assembly:AssemblyVersion("1.0.2.0")]
 static class Program {
     [STAThread] public static int Main(string[] args){
         AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
@@ -59,7 +59,9 @@ static class Program {
                     var reg=ThreadPool.RegisterWaitForSingleObject(open,(o,expired)=>app.Dispatcher.BeginInvoke(new Action(ui.Show)),null,Timeout.Infinite,false);
                     using(var stop=new EventWaitHandle(false,EventResetMode.AutoReset,Instance+"Stop")){
                         var off=ThreadPool.RegisterWaitForSingleObject(stop,(o,expired)=>app.Dispatcher.BeginInvoke(new Action(ui.RestoreFromSignal)),null,Timeout.Infinite,false);
-                        ui.Start(args.Length>0,args.Contains("--handover"));
+                        // Poll awaits a background read. Start it under WPF's dispatcher context,
+                        // including when no window is shown at sign-in.
+                        app.Startup+=(sender,ev)=>ui.Start(args.Length>0,args.Contains("--handover"));
                         app.Run();reg.Unregister(null);off.Unregister(null);
                     }
                 }

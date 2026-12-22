@@ -47,6 +47,7 @@ rules:
     }
     public static int Run(string[] args){
 #if TEST
+        if(args[0]=="--preview"){Tray.RenderMenus();return 0;}
         if(args[0]=="--sim"){Simulate();return 0;}
         if(args[0]=="--cycle"){
             var e=new Engine{Guard=Program.PrepareGuard};var client=new LocalApi();

@@ -30,6 +30,7 @@ if((Get-FileHash '.\lib\YamlDotNet.dll').Hash -ne '9172F0758ED76963E0EDE3B5CA9A1
 $opts+='/r:lib\YamlDotNet.dll','/resource:lib\YamlDotNet.dll,YamlDotNet.dll','/resource:lib\YamlDotNet-LICENSE.txt,LICENSE.txt','/resource:voice.txt,voice.txt'
 if((Get-FileHash '.\voice.txt').Hash -ne '0F71C6DFFBC9DF8BBF869294C69782AA259AE24449263BE4ED42C25C82A379D3'){throw 'Voice snapshot changed'}
 if (Test-Path '.\Panel.xaml'){$opts+='/resource:Panel.xaml,Panel.xaml'}
+$opts+='/resource:QuickMenu.xaml,QuickMenu.xaml'
 if (Test-Path '.\tray.ico'){$opts+='/win32icon:tray.ico','/resource:tray.ico,tray.ico'}
 if (Test-Path '.\app.manifest'){$opts+='/win32manifest:app.manifest'}
 if ($Diagnostic) {$opts+='/target:exe','/define:TEST','/out:Diag.exe'} else {$opts+='/target:winexe','/out:SkydiveTray.exe'}

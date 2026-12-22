@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Input;
 using System.Windows.Markup;
@@ -16,21 +17,25 @@ using Microsoft.Win32;
 using Forms=System.Windows.Forms;
 using Drawing=System.Drawing;
 using static Util;
-sealed class Tray:IDisposable {
+sealed partial class Tray:IDisposable {
     const string Title="Skydive 网络助手",Reg=@"Software\SkydiveTray",RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
     readonly Window win;
     readonly bool dark;
-    static string Layout(bool dark){
-        var text=Resource("Panel.xaml");if(!dark)return text;
+    static string Layout(string name,bool dark){
+        var text=Resource(name);if(!dark)return text;
         var colors=new Dictionary<string,string>{{"FFFFFF","202020"},{"F5F5F5","303030"},{"202020","F5F5F5"},{"272727","F6F6F6"},{"434343","E3E3E3"},{"484848","ECECEC"},{"737373","B3B3B3"},{"676767","C6C6C6"},{"717171","B8B8B8"},{"F1F1F1","393939"},{"DEDEDE","484848"},{"E5E5E5","434343"},{"EAEAEA","414141"},{"777777","BBBBBB"}};
+        if(name=="QuickMenu.xaml"){
+            colors["FFFFFF"]="292929";colors["E5E5E5"]="494949";colors["F1F1F1"]="3B3B3B";
+            colors["2375D7"]="428CE4";colors["BEBEBE"]="616161";
+        }
         text=System.Text.RegularExpressions.Regex.Replace(text,"#([A-F0-9]{6})",m=>colors.TryGetValue(m.Groups[1].Value,out var val)?"#"+val:m.Value);
         return text.Replace("<ListBox Grid","<ListBox Foreground=\"#EEEEEE\" Grid").Replace("<TextBox Grid","<TextBox Foreground=\"White\" CaretBrush=\"White\" Background=\"#303030\" Grid");
     }
     readonly Engine engine=new Engine();
     Snapshot now=new Snapshot();
     Forms.NotifyIcon icon;
-    Forms.ContextMenuStrip menu;
-    Forms.ToolStripMenuItem toggle,login,speed;
+    readonly ContextMenu menu;
+    MenuItem Item(string id)=>(MenuItem)menu.FindName(id);
     Drawing.Icon idle,live,attention;
     readonly DispatcherTimer timer=new DispatcherTimer();
     readonly SemaphoreSlim serial=new SemaphoreSlim(1,1);
@@ -49,7 +54,8 @@ sealed class Tray:IDisposable {
     public Tray(bool mock=false,bool? theme=null){
         preview=mock;
         dark=theme??(Convert.ToInt32(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1))==0);
-        win=(Window)XamlReader.Parse(Layout(dark));
+        win=(Window)XamlReader.Parse(Layout("Panel.xaml",dark));
+        menu=(ContextMenu)XamlReader.Parse(Layout("QuickMenu.xaml",dark));
         using(var stream=typeof(Tray).Assembly.GetManifestResourceStream("tray.ico")){
             var dec=new IconBitmapDecoder(stream,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);
             var bmp=dec.Frames.OrderBy(x=>Math.Abs(x.PixelWidth-64)).First();
@@ -66,7 +72,21 @@ sealed class Tray:IDisposable {
         Bn("Back").Click+=(o,e)=>Sheet(false);
         Bn("Test").Click+=(o,e)=>Measure();
         Bn("Explain").Click+=(o,e)=>Diagnostics();
-        Bn("More").Click+=(o,e)=>menu?.Show(Forms.Cursor.Position);
+        Bn("More").Click+=(o,e)=>OpenMenu(false);
+        Bn("More").PreviewMouseLeftButtonDown+=(o,e)=>{if(menu.IsOpen){menu.IsOpen=false;e.Handled=true;}};
+        win.IsVisibleChanged+=(o,e)=>{if(!win.IsVisible)menu.IsOpen=false;};
+        menu.Closed+=(o,e)=>Bn("More").ClearValue(Control.BackgroundProperty);
+        void Bind(string id,Action action){
+            Item(id).Click+=(o,e)=>win.Dispatcher.BeginInvoke(DispatcherPriority.Input,action);
+        }
+        Bind("OpenPanel",Show);
+        Bind("Connection",Switch);
+        Bind("PickNode",()=>{Show();Sheet(true);});
+        Bind("Speed",()=>{Show();Measure();});
+        Bind("Check",()=>{Show();Diagnostics();});
+        Item("Login").Click+=(o,e)=>ChangeLogin();
+        Bind("License",()=>MessageBox.Show(Resource("LICENSE.txt"),"YamlDotNet · MIT"));
+        Bind("Quit",Exit);
         W<TextBox>("Search").TextChanged+=(o,e)=>Filter();
         W<ListBox>("Choices").SelectionChanged+=(o,e)=>Pick();
     }
@@ -86,27 +106,51 @@ sealed class Tray:IDisposable {
     [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool DestroyIcon(IntPtr i);
     public void Start(bool hidden,bool handover=false){
         idle=Icon(null);live=Icon("#06BB79");attention=Icon("#F59E0B");
-        menu=new Forms.ContextMenuStrip{ShowImageMargin=false,Font=new Drawing.Font("Microsoft YaHei UI",9.5f)};
-        Forms.ToolStripMenuItem Add(string text,Action action){
-            var it=new Forms.ToolStripMenuItem(text);it.Click+=(o,e)=>action();menu.Items.Add(it);return it;
-        }
-        Add("打开网络助手",Show);toggle=Add("开启",Switch);Add("选择节点…",()=>{Show();Sheet(true);});speed=Add("节点测速",()=>{Show();Measure();});
-        Add("连接诊断",()=>{Show();Diagnostics();});
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        login=Add("登录时启动（仅托盘）",ChangeLogin);
-        login.Checked=LoginEnabled();
-        menu.Opening+=(o,e)=>login.Checked=LoginEnabled();
-        Add("第三方许可",()=>MessageBox.Show(Resource("LICENSE.txt"),"YamlDotNet · MIT"));
-        menu.Items.Add(new Forms.ToolStripSeparator());
-        Add("退出并恢复本助手的设置",Exit);
-        icon=new Forms.NotifyIcon{Text=Title,Icon=idle,ContextMenuStrip=menu,Visible=true};
-        icon.MouseClick+=(o,e)=>{if(e.Button==Forms.MouseButtons.Left){if(win.IsVisible&&win.IsActive)win.Hide();else Show();}};
+        icon=new Forms.NotifyIcon{Text=Title,Icon=idle,Visible=true};
+        icon.MouseClick+=(o,e)=>{
+            if(e.Button==Forms.MouseButtons.Right)OpenMenu(true);
+            else if(e.Button==Forms.MouseButtons.Left){if(win.IsVisible&&win.IsActive)win.Hide();else Show();}
+        };
         timer.Interval=TimeSpan.FromSeconds(3);timer.Tick+=(o,e)=>{if(win.IsVisible||engine.Desired||now.Active||++tick%5==0)Poll();};timer.Start();
         if(handover)Work("正在开启",()=>{
             var state=engine.Read(true,false);
             if(state.LegacyOn)engine.Migrate();else engine.Apply();
         });
         else if(!hidden)Show();else Poll();
+    }
+    void PrepareMenu(bool fromTray){
+        // The panel already shows network actions. Keep its overflow menu compact.
+        foreach(string id in new[]{"OpenPanel","Connection","PickNode","Speed","Check","ActionDivider"})
+            ((FrameworkElement)menu.FindName(id)).Visibility=fromTray?Visibility.Visible:Visibility.Collapsed;
+        var login=Item("Login");
+        try{login.IsChecked=!preview&&LoginEnabled();login.IsEnabled=true;}
+        catch{login.IsChecked=false;login.IsEnabled=false;}
+        UpdateMenu();
+        if(fromTray){
+            menu.PlacementTarget=null;menu.Placement=PlacementMode.MousePoint;
+        }else{
+            Bn("More").Background=ColorOf(dark?"#393939":"#F1F1F1");
+            menu.PlacementTarget=Bn("More");
+            menu.Placement=PlacementMode.Custom;
+            menu.CustomPopupPlacementCallback=(popup,button,offset)=>new[]{
+                new CustomPopupPlacement(new Point(button.Width-popup.Width+39,button.Height-6),PopupPrimaryAxis.Horizontal),
+                new CustomPopupPlacement(new Point(button.Width-popup.Width+39,10-popup.Height),PopupPrimaryAxis.Horizontal)
+            };
+        }
+    }
+    void UpdateMenu(){
+        Item("Connection").Header=now.LegacyOn?"切换到新版":now.Active||engine.Desired?"关闭实时连接":now.CanStart?"开启实时连接":"重新检查";
+        Item("Connection").IsEnabled=!busy&&!isTest;
+        Item("Speed").IsEnabled=Bn("Test").IsEnabled;
+        Item("PickNode").IsEnabled=Bn("Select").IsEnabled;
+        Item("Quit").IsEnabled=!busy;
+        Item("Quit").Header=now.Active||engine.Desired?"退出并恢复网络":"退出网络助手";
+    }
+    void OpenMenu(bool fromTray){
+        if(closing)return;
+        if(menu.IsOpen){menu.IsOpen=false;return;}
+        PrepareMenu(fromTray);
+        menu.IsOpen=true;
     }
     public void Show(){
         if(closing)return;
@@ -123,13 +167,14 @@ sealed class Tray:IDisposable {
     }
     static bool LoginEnabled()=>string.Equals(Registry.GetValue(@"HKEY_CURRENT_USER\"+RunKey,"SkydiveTray","") as string,LoginCmd,StringComparison.OrdinalIgnoreCase);
     void ChangeLogin(){
+        if(preview)return;
         try{
             using(var key=Registry.CurrentUser.CreateSubKey(RunKey)){
                 if(LoginEnabled())key.DeleteValue("SkydiveTray",false);
                 else key.SetValue("SkydiveTray",LoginCmd);
-                login.Checked=LoginEnabled();
+                Item("Login").IsChecked=LoginEnabled();
             }
-        }catch{Alert("Windows 未允许修改登录启动项。");}
+        }catch{menu.IsOpen=false;Alert("Windows 未允许修改登录启动项。");}
     }
     void Alert(string message){
         if(preview)return;
@@ -235,8 +280,8 @@ sealed class Tray:IDisposable {
             var ic=error?attention:(on||old)?live:idle;
             if(icon.Icon!=ic)icon.Icon=ic;
             string tip=Title+" · "+state;if(icon.Text!=tip)icon.Text=tip;
-            toggle.Text=action;toggle.Enabled=!busy&&!isTest;speed.Enabled=Bn("Test").IsEnabled;
         }
+        if(menu.IsOpen)UpdateMenu();
     }
     async void Measure(){
         if(isTest||busy||!now.CanTest)return;
@@ -271,5 +316,5 @@ sealed class Tray:IDisposable {
         finally{serial.Release();}
         win.Close();Application.Current.Shutdown();
     }
-    public void Dispose(){timer.Stop();quit.Cancel();if(icon!=null){icon.Visible=false;icon.Dispose();}menu?.Dispose();idle?.Dispose();live?.Dispose();attention?.Dispose();}
+    public void Dispose(){timer.Stop();quit.Cancel();menu.IsOpen=false;if(icon!=null){icon.Visible=false;icon.Dispose();}idle?.Dispose();live?.Dispose();attention?.Dispose();}
 }
