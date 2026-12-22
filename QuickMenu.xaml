@@ -22,10 +22,7 @@
             StrokeThickness="1.55" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
          </Canvas>
         </Viewbox>
-        <StackPanel Grid.Column="1" VerticalAlignment="Center">
-         <TextBlock Text="{TemplateBinding Header}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
-         <TextBlock x:Name="Hint" Visibility="Collapsed" Margin="0,2,0,0" FontSize="11.5" Foreground="#737373" Text="网络仍需手动开启"/>
-        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{TemplateBinding Header}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}"/>
         <Border x:Name="Track" Grid.Column="2" Visibility="Collapsed" CornerRadius="8" Width="28" Height="16"
            Background="#BEBEBE" VerticalAlignment="Center" Padding="2">
          <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="White" HorizontalAlignment="Left"/>
@@ -35,8 +32,6 @@
       <ControlTemplate.Triggers>
        <Trigger Property="IsCheckable" Value="True">
         <Setter TargetName="Track" Property="Visibility" Value="Visible"/>
-        <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
-        <Setter TargetName="Row" Property="MinHeight" Value="49"/>
        </Trigger>
        <Trigger Property="IsChecked" Value="True">
         <Setter TargetName="Track" Property="Background" Value="#2375D7"/>
@@ -74,7 +69,7 @@
  <MenuItem x:Name="Speed" Header="节点测速" Tag="M2.5,15 A8.25,8.25 0 1 1 17.5,15 H2.5 Z M10,12 L14,8 M5,10 L5.6,10.4 M10,6 V7"/>
  <MenuItem x:Name="Check" Header="连接诊断" Tag="M1.5,10 H5 L8,3 L12,17 L15,10 H18.5"/>
  <Separator x:Name="ActionDivider" Style="{StaticResource Rule}"/>
- <MenuItem x:Name="Login" IsCheckable="True" StaysOpenOnClick="True" Header="登录时启动"
+ <MenuItem x:Name="Login" IsCheckable="True" StaysOpenOnClick="True" Header="开机自启"
    Tag="M2.5,2.5 H8.5 V8.5 H2.5 Z M11.5,2.5 H17.5 V8.5 H11.5 Z M2.5,11.5 H8.5 V17.5 H2.5 Z M11.5,11.5 H17.5 V17.5 H11.5 Z"/>
  <MenuItem x:Name="License" Header="第三方许可" Tag="M11,2 H5 Q3.5,2 3.5,4 V16 Q3.5,18 5,18 H15 Q16.5,18 16.5,16 V7.5 Z M11,2 V7.5 H16.5 M7,10.5 H13 M7,14 H12"/>
  <Separator Style="{StaticResource Rule}"/>

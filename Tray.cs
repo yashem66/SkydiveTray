@@ -261,21 +261,21 @@ sealed partial class Tray:IDisposable {
         bool old=now.LegacyOn,on=now.Healthy;
         bool error=!string.IsNullOrEmpty(now.Error)||now.Foreign;
         string state=busy?job:old?"旧版已开启":now.Waiting?"同步订阅中":error?(now.Active?"需要恢复":"等待就绪"):on?"已开启":now.Online?"未开启":"检查中";
-        string note=busy?"请稍候，正在核对网络状态":problem!=""?problem:now.Note!=""?now.Note:now.Message;
-        L("State").Text=busy?state:old?"旧版正在运行":error||now.Waiting?state:on?"实时连接已开启":"实时连接已关闭";L("Note").Text=note;L("Note").ToolTip=note;
-        Bn("Power").Tag=on||old||now.Active?"On":"Off";
+        bool enabled=on||old||now.Active;
+        L("State").Text=enabled?"已开启":"已关闭";
+        Bn("Power").Tag=enabled?"On":"Off";
         Bn("Power").Background=ColorOf(error?"#A86B38":on||old?dark?"#428CE4":"#222222":dark?"#565656":"#C5C5C5");
         string action=old?"切换到新版":now.Active||engine.Desired?"停用并恢复":now.CanStart?"开启 Skydive 网络":"重新检查";
         Bn("Power").ToolTip=action;Bn("Power").IsEnabled=!busy&&!isTest;
-        L("Policy").Text=now.Pin==""||now.Missing?"代理节点  ·  跟随 Clash  /  "+(now.Group==""?"自动选择分组":now.Group):"代理节点  ·  仅用于 Skydive";
+        L("Policy").Text=now.Pin==""||now.Missing?"代理节点  ·  跟随 "+(now.Group==""?"Clash":now.Group):"代理节点  ·  自选";
         L("Node").Text=Display(now.Leaf);L("Node").ToolTip=now.Leaf;
         Bn("Select").IsEnabled=now.Names.Length>0&&!busy&&!isTest;
         Bn("Test").IsEnabled=now.CanTest&&!busy&&!isTest;
         Bn("Test").Content=isTest?"测速中…":result==null?"开始测速":"重新测速";
         L("Delay").Text=isTest?"…":result?.Delay??"—";L("Jitter").Text=isTest?"…":result?.Jitter??"—";L("Receive").Text=isTest?"…":result?.Ratio??"—";
         W<System.Windows.Shapes.Ellipse>("Dot").Fill=ColorOf(now.Online?"#0B9D7A":"#D8802A");
-        L("Service").Text=now.Online?("Clash 已连接"+(on?"   ·   "+now.Count+" 个目标":"")):"等待 Clash 服务";
-        L("Footer").Text=isTest?"公开 STUN 测试中，保留日常节点":result!=null?result.Time+"  测速  ·  "+(result.TlsOk?"TLS 正常":"TLS 未完成")+"  ·  不限时":"手动开关  ·  不限时  ·  关闭窗口后留在托盘";
+        L("Service").Text=now.Online?"Clash 已连接":"Clash 未连接";
+        L("TestTime").Text=isTest?"":result?.Time??"";
         if(icon!=null){
             var ic=error?attention:(on||old)?live:idle;
             if(icon.Icon!=ic)icon.Icon=ic;
@@ -300,7 +300,7 @@ sealed partial class Tray:IDisposable {
             "当前路径　"+(s.Pin==""||s.Missing?s.Group+" → ":"专用 → ")+Display(s.Leaf),
             "实时路由　"+(s.Healthy?s.Count+" 个目标已核验":s.LegacyOn?"由旧版管理":"未启用"),
             "实际流量　"+(s.TwoWay?"UDP 3478 已双向收发":s.HasPackets?"正在等待回包":"本次采样未见双向 UDP"),
-            s.Message,
+            problem!=""?problem:s.Note!=""?s.Note:s.Message,
             "",
             "仅在使用 Skydive 时才需要出现双向流量。UDP 依目标地址识别，其他使用同一服务的程序也可能受影响。",
             "测速使用公开 STUN 和 chatgpt.com，显示 10 次探测的中位延迟、相邻时间差均值和回包数。"

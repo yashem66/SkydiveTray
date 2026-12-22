@@ -12,7 +12,7 @@ using static Util;
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyDescription("本地 Clash Verge 实时连接开关")]
 [assembly:AssemblyProduct("Skydive Tray")]
-[assembly:AssemblyVersion("1.0.2.0")]
+[assembly:AssemblyVersion("1.0.3.0")]
 static class Program {
     [STAThread] public static int Main(string[] args){
         AppDomain.CurrentDomain.AssemblyResolve+=(sender,e)=>{
